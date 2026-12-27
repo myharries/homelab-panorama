@@ -465,7 +465,8 @@ def _network_nodes(
                 state=client.interface or "active",
                 online=True,
                 load=0.0,
-                status=f"{client.ip} - {client.interface or 'LAN'}",
+                status=f"{client.ip} - {client.interface or 'LAN'}"
+                + ("" if client.type is None else f" - type {client.type}"),
                 ports=[client.mac] if client.mac else [],
             )
         )

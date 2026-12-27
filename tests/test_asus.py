@@ -131,3 +131,6 @@ def test_router_device_type_picks_the_group():
     state = build_scene(HostSnapshot(), mode="demo", lan=lan)
     groups = {n.label: n.group for n in state.nodes if n.kind == "client"}
     assert groups == {"tv": "tv", "cam": "cameras", "odd": "clients"}
+    # The details panel shows the code, so a wrong group can be traced.
+    status = {n.label: n.status for n in state.nodes if n.kind == "client"}
+    assert status["tv"].endswith(" - type 23")

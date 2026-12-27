@@ -48,7 +48,7 @@ class NetClient(BaseModel):
     mac: str = ""
     interface: str = ""       # Ethernet | 802.11 | ...
     active: bool = False
-    type: int = 0             # ASUS device category code, 0 = unknown
+    type: int | None = None   # ASUS device category code, 0 = unknown, None = not reported
 
 
 class RouterSnapshot(BaseModel):
