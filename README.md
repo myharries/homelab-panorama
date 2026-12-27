@@ -171,6 +171,7 @@ For the device list enable *Home Network → Network → Network Settings →
 | `R` | re-roll layout |
 | `I` | replay intro animation |
 | `C` | center camera |
+| `M` | switch the centre between Unraid and the router |
 | Space | auto-rotation on/off |
 
 ## Architecture

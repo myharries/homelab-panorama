@@ -190,6 +190,7 @@ function runAction(name) {
     case 'relayout': layout.reset(); fitCamera(); graph.startIntro(t); break;
     case 'intro': graph.startIntro(t); break;
     case 'center': fitCamera(); break;
+    case 'hub': toggleHub(); break;
     case 'rotate': if (!walkMode) setAutoRotate(!orbit.autoRotate); break;
     case 'walk': setWalkMode(!walkMode); break;
     default: break;
@@ -204,6 +205,9 @@ function fitCamera(padding = isMobile ? 0.9 : 0.95) {
   const c = new THREE.Vector3();
   for (const p of pts) c.add(new THREE.Vector3(p.x, p.y, p.z));
   c.divideScalar(pts.length);
+  // With the router in the middle, the view also turns around it.
+  const router = hubCenter === 'router' && layout.get('router');
+  if (router) c.set(router.x, router.y, router.z);
   let radius = 0;
   for (const p of pts) radius = Math.max(radius, c.distanceTo(new THREE.Vector3(p.x, p.y, p.z)));
   // Nur den freien Bereich zwischen HUD, Aktionsleiste und Panels nutzen -
@@ -237,6 +241,61 @@ function introCamera(time) {
 let fitDistance = 0;
 let firstState = true;
 
+// Which node sits in the middle: the server ('host', default) or the router.
+const HUB_KEY = 'panorama-hub';
+let hubCenter = 'host';
+try { if (localStorage.getItem(HUB_KEY) === 'router') hubCenter = 'router'; } catch { /* egal */ }
+let lastRaw = null;
+
+// Router view is a network map: the server is one more device in the ring and
+// whatever only runs on it (containers, VMs) is hidden.
+function arrange(state) {
+  if (hubCenter !== 'router' || !state.nodes.some((n) => n.id === 'router')) return state;
+  const pins = { router: [0, 0, 0], internet: [0, 46, 0] };
+  const fixed = { net: [0, 8, 0], clients: [0, 0, 0] };
+  // Containers with their own router link are LAN devices in their own right.
+  const onLan = new Set(state.edges.filter((e) => e.source === 'router').map((e) => e.target));
+  const ip = /^\d+(\.\d+){3}$/.test(location.hostname) ? location.hostname : '';
+  const nodes = state.nodes
+    .filter((n) => !['container', 'vm'].includes(n.kind) || onLan.has(n.id))
+    .map((n) => {
+      if (n.id === 'host') {
+        return { ...n, kind: 'client', group: 'clients', pin: null, load: 0, traffic: 0,
+          status: `${ip} - Unraid`, status_i18n: {} };
+      }
+      return pins[n.id] ? { ...n, pin: pins[n.id] } : n;
+    });
+  const ids = new Set(nodes.map((n) => n.id));
+  // Externally checked devices hang off the server in the data: move them to the router.
+  const edges = state.edges
+    .map((e) => (e.source === 'host' && e.target.startsWith('ext:') ? { ...e, source: 'router' } : e))
+    .filter((e) => ids.has(e.source) && ids.has(e.target));
+  const groups = state.groups.map((g) => ({
+    ...g,
+    anchor: fixed[g.id] || g.anchor,
+    count: nodes.filter((n) => n.group === g.id).length,
+  }));
+  return { ...state, nodes, edges, groups };
+}
+
+function hubLabel() {
+  document.getElementById('hub-label').textContent = hubCenter === 'router' ? 'Router' : 'Unraid';
+}
+hubLabel();
+
+function toggleHub() {
+  hubCenter = hubCenter === 'router' ? 'host' : 'router';
+  try { localStorage.setItem(HUB_KEY, hubCenter); } catch { /* egal */ }
+  hubLabel();
+  if (!lastRaw) return;
+  const state = arrange(lastRaw);
+  layout.sync(state);
+  layout.reset();
+  graph.setState(state);
+  ui.setState(state);
+  fitCamera();
+}
+
 // Router password prompt. Keys must not reach the scene shortcuts while typing.
 const routerForm = document.getElementById('router-login');
 const routerInput = document.getElementById('router-password');
@@ -258,6 +317,8 @@ connect({
   onStatus: (s) => ui.setStatus(s),
   onState: (state) => {
     i18n.adoptDefault(state.lang);
+    lastRaw = state;
+    state = arrange(state);
     layout.sync(state);
     graph.setState(state);
     ui.setState(state);
@@ -313,7 +374,7 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   renderer.domElement.style.cursor = hoverId ? 'pointer' : '';
 });
 
-const KEY_ACTIONS = { f: 'walk', l: 'labels', r: 'relayout', i: 'intro', c: 'center', g: 'legend' };
+const KEY_ACTIONS = { f: 'walk', l: 'labels', r: 'relayout', i: 'intro', c: 'center', g: 'legend', m: 'hub' };
 addEventListener('keydown', (e) => {
   if (e.repeat) return;
   keys.add(e.code);

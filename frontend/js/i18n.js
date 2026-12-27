@@ -10,6 +10,7 @@ export const LANGS = ['de', 'en'];
 const STORAGE_KEY = 'panorama-lang';
 
 const de = {
+  'action.hub.title': 'Mittelpunkt wechseln: Unraid oder Router (M)',
   'router.password': 'Router-Passwort',
   'router.signIn': 'Anmelden',
   'router.failed': 'Anmeldung fehlgeschlagen',
@@ -119,6 +120,7 @@ const de = {
 };
 
 const en = {
+  'action.hub.title': 'Switch the centre: Unraid or router (M)',
   'router.password': 'Router password',
   'router.signIn': 'Sign in',
   'router.failed': 'Sign-in failed',
