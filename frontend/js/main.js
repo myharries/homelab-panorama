@@ -247,10 +247,21 @@ let hubCenter = 'host';
 try { if (localStorage.getItem(HUB_KEY) === 'router') hubCenter = 'router'; } catch { /* egal */ }
 let lastRaw = null;
 
+function withCounts(state, nodes) {
+  return state.groups.map((g) => ({ ...g, count: nodes.filter((n) => n.group === g.id).length }));
+}
+
+// Unraid view keeps the LAN collapsed: the router node shows, its devices do not.
 // Router view is a network map: the server is one more device in the ring and
 // whatever only runs on it (containers, VMs) is hidden.
 function arrange(state) {
-  if (hubCenter !== 'router' || !state.nodes.some((n) => n.id === 'router')) return state;
+  if (!state.nodes.some((n) => n.id === 'router')) return state;
+  if (hubCenter !== 'router') {
+    const nodes = state.nodes.filter((n) => !n.id.startsWith('net:'));
+    const ids = new Set(nodes.map((n) => n.id));
+    const edges = state.edges.filter((e) => ids.has(e.source) && ids.has(e.target));
+    return { ...state, nodes, edges, groups: withCounts(state, nodes) };
+  }
   const pins = { router: [0, 0, 0], internet: [0, 46, 0] };
   const fixed = { net: [0, 8, 0], clients: [0, 0, 0] };
   // Containers with their own router link are LAN devices in their own right.
@@ -270,11 +281,7 @@ function arrange(state) {
   const edges = state.edges
     .map((e) => (e.source === 'host' && e.target.startsWith('ext:') ? { ...e, source: 'router' } : e))
     .filter((e) => ids.has(e.source) && ids.has(e.target));
-  const groups = state.groups.map((g) => ({
-    ...g,
-    anchor: fixed[g.id] || g.anchor,
-    count: nodes.filter((n) => n.group === g.id).length,
-  }));
+  const groups = withCounts(state, nodes).map((g) => ({ ...g, anchor: fixed[g.id] || g.anchor }));
   return { ...state, nodes, edges, groups };
 }
 
