@@ -524,7 +524,7 @@ export class UI {
       else if (!n.online) prio = 40;
       else if (n.kind === 'internet' || n.kind === 'router') prio = 88;
       else if (n.kind === 'external') prio = 70;
-      else if (n.kind === 'client') prio = -1;   // nur beim Hovern
+      else if (n.kind === 'client') prio = 30;   // name + IP, after the core nodes
       else if (this._labelFallback) prio = n.links ? 20 + n.links : -1;
       else prio = n.load > (small ? 0.55 : 0.42) ? 10 + n.load * 20 : -1;
       if (prio < 0) { this._hide(n.id); continue; }
@@ -541,12 +541,30 @@ export class UI {
     candidates.sort((a, b) => b.prio - a.prio);
     const boxes = [];
     for (const c of candidates) {
-      const halfW = c.n.label.length * 3.6 + 16;
+      // LAN devices get a second line with the IP address.
+      let text = c.n.label;
+      if (c.n.kind === 'client') {
+        const ip = (c.n.status || '').split(' - ')[0];
+        if (ip && ip !== text) text += `\n${ip}`;
+      }
+      const lines = text.split('\n');
+      const halfW = Math.max(...lines.map((l) => l.length)) * 3.6 + 16;
+      const halfH = 11 + (lines.length - 1) * 8;
       // Am Bildrand nicht abschneiden, sondern ans Fenster schieben.
       c.x = Math.min(Math.max(c.x, xMin + halfW + 6), xMax - halfW - 6);
       if (c.y < yMin || c.y > yMax) { this._hide(c.n.id); continue; }
-      const box = [c.x - halfW, c.y - 11, c.x + halfW, c.y + 11];
-      if (boxes.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) {
+      // A crowded device label may move up or down before it is dropped.
+      let box;
+      for (const dy of c.n.kind === 'client' ? [0, 30, -30, 60, -60] : [0]) {
+        const y = c.y + dy;
+        const b0 = [c.x - halfW, y - halfH, c.x + halfW, y + halfH];
+        if (!boxes.some((b) => b0[0] < b[2] && b0[2] > b[0] && b0[1] < b[3] && b0[3] > b[1])) {
+          box = b0;
+          c.y = y;
+          break;
+        }
+      }
+      if (!box) {
         this._hide(c.n.id);
         continue;
       }
@@ -566,7 +584,9 @@ export class UI {
         + (c.n.online ? '' : ' off');
       // DOM nur anfassen, wenn sich etwas geaendert hat - spart Layout-Arbeit.
       if (el.className !== cls) el.className = cls;
-      if (el._text !== c.n.label) { el.textContent = c.n.label; el._text = c.n.label; }
+      if (el._text !== text) { el.textContent = text; el._text = text; }
+      el.style.whiteSpace = 'pre';
+      el.style.textAlign = 'center';
       const color = this.groupById?.get(c.n.group)?.color;
       if (el._color !== color) { el.style.setProperty('--c', color || '#8a94a6'); el._color = color; }
       el.style.display = '';
