@@ -1,26 +1,26 @@
-# Struktur & Aussehen von Panorama. Enthaelt bewusst KEINE Secrets -> darf ins Git.
+# Structure and appearance of Panorama. Deliberately holds NO secrets, so it is safe in Git.
 
 poll:
-  host_seconds: 3        # Host GraphQL
-  containers_seconds: 5        # CPU/RAM pro Container von der Container-Engine
-  router_seconds: 5      # WAN-Durchsatz (Geraeteliste seltener, s.u.)
+  host_seconds: 3        # Unraid host, via GraphQL
+  containers_seconds: 5        # CPU/RAM per container, from the container engine
+  router_seconds: 5      # WAN throughput (device list is polled less often, see below)
   router_clients_seconds: 60
   lan_seconds: 60         # ASUS router device list
-  external_seconds: 15     # Healthchecks externer Knoten
-  broadcast_seconds: 2     # Push-Takt an die Browser
-  # Ruhebetrieb, solange kein Browser verbunden ist. Der erste Client loest
-  # sofort eine Abfrage aller Quellen aus.
-  idle_seconds: 60         # Abstand der Abfragen im Ruhebetrieb, 0 = ganz pausieren
-  linger_seconds: 30       # so lange laeuft der normale Takt nach dem letzten Client weiter
+  external_seconds: 15     # health checks of external nodes
+  broadcast_seconds: 2     # how often updates are pushed to browsers
+  # Idle mode while no browser is connected. The first client immediately
+  # triggers a poll of every source.
+  idle_seconds: 60         # poll interval when idle, 0 = pause completely
+  linger_seconds: 30       # normal rate continues this long after the last client
 
-# Container werden anhand von Name/Image automatisch einer Gruppe zugeordnet.
-# Erste passende Gruppe gewinnt, deshalb zaehlt die Reihenfolge: spezielle
-# Muster (paperless-ai) muessen vor allgemeinen (paperless) stehen.
-# Substring-Vergleich, case-insensitive.
+# Containers are grouped automatically by name/image (`match`), LAN devices by
+# the ASUS router's device type code (`types`).
+# The first matching group wins, so order matters: specific patterns
+# (paperless-ai) must come before general ones (paperless).
+# Substring match, case-insensitive.
 #
-# Die Farben sind bewusst ueber den ganzen Farbkreis verteilt - bei acht
-# Gruppen wird sonst Gruen/Cyan bzw. Rot/Magenta ununterscheidbar.
-# label = Deutsch, label_en = Englisch. Die Oberflaeche schaltet live um.
+# Colours are spread around the colour wheel so neighbouring groups stay
+# distinguishable. label and label_en are the names in the two UI languages.
 groups:
   security:
     label: "Security"
@@ -29,7 +29,7 @@ groups:
     match: ["adguard", "pihole", "vaultwarden", "fail2ban", "crowdsec",
             "authelia", "authentik", "ots-", "wg-", "wireguard"]
   infra:
-    label: "Infrastruktur"
+    label: "Infrastructure"
     label_en: "Infrastructure"
     color: "#4aa3ff"
     match: ["nginx-proxy", "proxy-manager", "traefik", "swag", "container-ui",
@@ -48,7 +48,7 @@ groups:
     match: ["ollama", "lmstudio", "lm-studio", "open-webui", "paperless-ai",
             "comfyui", "whisper", "tika", "llm"]
   data:
-    label: "Daten"
+    label: "Data"
     label_en: "Data"
     color: "#00d4d4"
     match: ["postgres", "mariadb", "mysql", "mongo", "redis", "valkey",
@@ -61,65 +61,111 @@ groups:
             "bazarr", "sabnzbd", "qbittorrent", "transmission", "tautulli",
             "navidrome", "calibre", "youtube-dl", "immich", "audiobookshelf"]
   apps:
-    label: "Dienste"
+    label: "Services"
     label_en: "Services"
     color: "#b8e04a"
     match: ["nextcloud", "paperless", "syncthing", "affine", "freshrss",
             "searxng", "stirling", "changedetection", "wallabag", "vikunja",
             "mealie", "linkding", "gitea", "forgejo"]
   net:
-    label: "Netzwerk"
+    label: "Network"
     label_en: "Network"
     color: "#a9c4e8"
-    # Router, Internet-Anbindung und LAN-Geraete. Silber statt einer weiteren
-    # Farbe - das ist der Unterbau, nicht noch eine Dienstkategorie.
+    # Router, internet link and the LAN node. Silver rather than another
+    # colour: this is the foundation, not one more service category.
     match: []
+  tv:
+    label: "TV & media"
+    label_en: "TV & media"
+    color: "#ffb238"
+    # smart TV, Apple TV, Chromecast, set-top box, home cinema, DLNA, game consoles
+    match: []
+    types: [23, 11, 27, 12, 47, 46, 7, 74, 75, 76, 77]
+  speakers:
+    label: "Smart speakers"
+    label_en: "Smart speakers"
+    color: "#b06bff"
+    # Google Home, Amazon Alexa, HomePod, smart speaker, headphones
+    match: []
+    types: [43, 44, 45, 81, 48]
+  cameras:
+    label: "Cameras & security"
+    label_en: "Cameras & security"
+    color: "#ff4d6d"
+    # camera, IP camera, doorbell, smart lock, door lock
+    match: []
+    types: [41, 5, 85, 63, 67]
+  phones:
+    label: "Phones & tablets"
+    label_en: "Phones & tablets"
+    color: "#3ddc97"
+    # iPhone, iPad, Android, Windows phone, Kindle, watches, Apple/Android devices
+    match: []
+    types: [10, 21, 9, 20, 31, 32, 33, 19, 28, 29, 73, 25, 65, 64]
+  computers:
+    label: "Computers"
+    label_en: "Computers"
+    color: "#4aa3ff"
+    # Windows, Linux, iMac, MacBook, ASUS and ROG notebooks and PCs
+    match: []
+    types: [1, 30, 35, 34, 37, 38, 6, 14, 15, 22, 72]
+  smarthome:
+    label: "Smart home"
+    label_en: "Smart home"
+    color: "#b8e04a"
+    # plugs, bulbs, switches, sensors, appliances, robots
+    match: []
+    types: [49, 54, 56, 59, 52, 55, 53, 50, 51, 57, 58, 60, 70, 66, 68, 69, 62, 61, 71]
+  netstore:
+    label: "Network & storage"
+    label_en: "Network & storage"
+    color: "#00d4d4"
+    # router, gateway, repeater, NAS, printer, scanner, USB, SD card
+    match: []
+    types: [2, 78, 24, 4, 18, 26, 39, 40]
   clients:
-    label: "Geräte"
+    label: "Devices"
     label_en: "Devices"
     color: "#6f8099"
-    # Alles, was am Router haengt und kein Container/VM ist: Handys, Smart-Home,
-    # Spuelmaschine. Bewusst gedaempft - Kulisse, nicht Hauptdarsteller.
-    # Ueber die Legende mit einem Klick ausblendbar.
+    # Anything on the router with an unknown type, or a type not listed above.
+    # Deliberately muted. Can be hidden with one click in the legend.
     match: []
   vm:
     label: "VMs"
     label_en: "VMs"
     color: "#ff6fd8"
-    # VMs werden ueber ihren Typ zugeordnet, nicht ueber den Namen.
+    # VMs are assigned by their type, not by name.
     match: []
 
 default_group:
-  label: "Sonstiges"
+  label: "Other"
   label_en: "Other"
   color: "#8a94a6"
 
 router:
-  # Hoechstens so viele LAN-Geraete als Knoten - sonst erschlagen 40 Handys und
-  # Gluehbirnen die eigentliche Szene.
-  max_clients: 25
-  # Geraete, deren Name eines dieser Stichwoerter enthaelt, werden weggelassen.
-  # Der Router selbst taucht in seiner eigenen Geraeteliste auf - den brauchen
-  # wir nicht doppelt.
+  # At most this many LAN devices are shown as nodes.
+  max_clients: 100
+  # Devices whose name contains one of these words are left out. The router
+  # appears in its own device list, and it is not needed twice.
   ignore_names: ["router.local", "repeater.local", "powerline.local"]
 
 layout:
-  # Cluster-Zentrum einzelner Gruppen ueberschreiben. Ohne Eintrag verteilt
-  # Panorama die Gruppen automatisch auf einer Kugel um den Host.
+  # Override the cluster centre of single groups. Without an entry, Panorama
+  # spreads the groups over a sphere around the host.
   anchors:
     net: [0, 62, 0]
     clients: [0, 86, 0]
 
-  # Kernknoten mit fester Position, damit die Szene bei jedem Reload gleich
-  # aussieht. Alles andere ordnet das Force-Layout drumherum an.
-  # Koordinaten: [x, y, z], Einheit ~ Nodeabstand.
+  # Core nodes with a fixed position, so the scene looks the same after every
+  # reload. The force layout arranges everything else around them.
+  # Coordinates: [x, y, z], unit ~ node spacing.
   pinned:
     host: [0, 0, 0]
     router: [0, 54, 0]
     internet: [0, 88, 0]
 
 topology:
-  # Netze, aus denen KEINE Dienstkanten abgeleitet werden. bridge/host/none sind
-  # ohnehin immer ausgenommen; br0 ist das macvlan-Netz - die Container dort
-  # haengen direkt am LAN und "kennen" sich deshalb nicht wirklich.
+  # Networks from which NO service links are derived. bridge/host/none are always
+  # excluded; br0 is the macvlan network, whose containers sit directly on the
+  # LAN and therefore do not really "know" each other.
   ignore_networks: ["br0"]

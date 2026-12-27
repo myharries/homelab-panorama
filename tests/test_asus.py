@@ -118,3 +118,16 @@ def test_scene_with_tr064_router_uses_lan_devices():
     ids = {n.id for n in build_scene(HostSnapshot(ok=True), router=router, lan=LAN).nodes}
     assert {"internet", "router", "net:aa"} <= ids
     assert "net:zz" not in ids
+
+
+def test_router_device_type_picks_the_group():
+    listed = (
+        '{"get_clientlist":{"AA":{"name":"tv","type":"23","isOnline":"1"},'
+        '"BB":{"name":"cam","type":"0","isOnline":"1"},"CC":{"name":"odd","isOnline":"1"}},'
+        '"get_clientlist_from_json_database":{"BB":{"type":"5"}}}'
+    )
+    handler, _ = _router([listed])
+    lan = _run(handler)[0]
+    state = build_scene(HostSnapshot(), mode="demo", lan=lan)
+    groups = {n.label: n.group for n in state.nodes if n.kind == "client"}
+    assert groups == {"tv": "tv", "cam": "cameras", "odd": "clients"}

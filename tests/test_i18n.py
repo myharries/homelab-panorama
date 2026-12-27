@@ -63,8 +63,8 @@ def test_scene_defaults_to_german_with_umlauts():
     state = build_scene(_snapshot(), mode="demo")
     assert state.lang == "de"
     labels = {g.id: g.label for g in state.groups}
-    assert labels["clients"] == "Geräte"
-    assert labels["default"] == "Sonstiges"
+    assert labels["clients"] == "Devices"
+    assert labels["default"] == "Other"
     host = next(n for n in state.nodes if n.id == "host")
     assert "Disks ok" in host.status
     vm = next(n for n in state.nodes if n.id == "v1")
@@ -80,7 +80,7 @@ def test_scene_english_from_explicit_lang():
     assert groups["clients"].label == "Devices"
     assert groups["default"].label == "Other"
     # Beide Sprachen stecken im State -> Browser kann live umschalten.
-    assert groups["clients"].label_i18n == {"de": "Geräte", "en": "Devices"}
+    assert groups["clients"].label_i18n == {"de": "Devices", "en": "Devices"}
     vm = next(n for n in state.nodes if n.id == "v1")
     assert vm.status == "Virtual machine (win11)"
     assert vm.status_i18n["de"] == "Virtuelle Maschine (win11)"

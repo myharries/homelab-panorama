@@ -453,13 +453,15 @@ def _network_nodes(
     # Geraete, die wir schon als Container/Host/VM kennen, tauchen nicht doppelt
     # auf - sie bekommen stattdessen nur eine Kante zum Router.
     client_gid = "clients" if "clients" in groups_cfg else gid
+    # A group lists the router's device category codes it collects (`types`).
+    by_type = {t: g for g, cfg in groups_cfg.items() for t in cfg.get("types") or []}
     for client in router.clients:
         nodes.append(
             SceneNode(
                 id=f"net:{client.mac or client.ip or client.name}",
                 label=client.name,
                 kind="client",
-                group=client_gid,
+                group=by_type.get(client.type, client_gid),
                 state=client.interface or "active",
                 online=True,
                 load=0.0,

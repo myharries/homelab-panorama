@@ -97,7 +97,8 @@ class AsusClient:
             )
         self._token = token
 
-    async def _clientlist(self) -> dict:
+    async def _clientlist(self) -> tuple[dict, dict]:
+        """Live client list and the router's stored entries (both keyed by MAC)."""
         for _ in range(2):
             if not self._token:
                 await self._sign_in()
@@ -107,7 +108,9 @@ class AsusClient:
             )
             resp.raise_for_status()
             if "error_status" not in resp.text:
-                return _parse(resp.text)["get_clientlist"]
+                data = _parse(resp.text)
+                db = data.get("get_clientlist_from_json_database")
+                return data["get_clientlist"], db if isinstance(db, dict) else {}
             self._token = None  # session expired: sign in once more
         raise ValueError("router rejected the session")
 
@@ -118,7 +121,7 @@ class AsusClient:
         try:
             clients = []
             async with self._lock:
-                devices = await self._clientlist()
+                devices, stored = await self._clientlist()
             for key, d in devices.items():
                 # "maclist" and "ClientAPILevel" sit next to the devices.
                 if not isinstance(d, dict) or str(d.get("isOnline")) != "1":
@@ -129,9 +132,14 @@ class AsusClient:
                 if any(pattern in name.lower() for pattern in self.ignore_names):
                     continue
                 wired = str(d.get("isWL")) == "0"
+                saved = stored.get(key)
+                kind = str(d.get("type") or "0")
+                if kind == "0" and isinstance(saved, dict):
+                    kind = str(saved.get("type") or "0")
                 clients.append(NetClient(
                     name=name, ip=ip, mac=mac, active=True,
                     interface="Ethernet" if wired else "Wi-Fi",
+                    type=int(kind) if kind.isdecimal() else 0,
                 ))
         except Exception as exc:  # noqa: BLE001
             log.warning("ASUS router: %s", log_error(exc))

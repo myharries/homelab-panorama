@@ -263,7 +263,6 @@ function arrange(state) {
     return { ...state, nodes, edges, groups: withCounts(state, nodes) };
   }
   const pins = { router: [0, 0, 0], internet: [0, 46, 0] };
-  const fixed = { net: [0, 8, 0], clients: [0, 0, 0] };
   // Containers with their own router link are LAN devices in their own right.
   const onLan = new Set(state.edges.filter((e) => e.source === 'router').map((e) => e.target));
   const ip = /^\d+(\.\d+){3}$/.test(location.hostname) ? location.hostname : '';
@@ -271,7 +270,8 @@ function arrange(state) {
     .filter((n) => !['container', 'vm'].includes(n.kind) || onLan.has(n.id))
     .map((n) => {
       if (n.id === 'host') {
-        return { ...n, kind: 'client', group: 'clients', pin: null, load: 0, traffic: 0,
+        const group = state.groups.some((g) => g.id === 'netstore') ? 'netstore' : 'clients';
+        return { ...n, kind: 'client', group, pin: null, load: 0, traffic: 0,
           status: `${ip} - Unraid`, status_i18n: {} };
       }
       return pins[n.id] ? { ...n, pin: pins[n.id] } : n;
@@ -281,7 +281,17 @@ function arrange(state) {
   const edges = state.edges
     .map((e) => (e.source === 'host' && e.target.startsWith('ext:') ? { ...e, source: 'router' } : e))
     .filter((e) => ids.has(e.source) && ids.has(e.target));
-  const groups = withCounts(state, nodes).map((g) => ({ ...g, anchor: fixed[g.id] || g.anchor }));
+  // Device groups sit in a circle around the router, one cluster each.
+  const counted = withCounts(state, nodes);
+  const ring = counted.filter((g) => g.count && nodes.some((n) => n.kind === 'client' && n.group === g.id));
+  const groups = counted.map((g) => {
+    if (g.id === 'net') return { ...g, anchor: [0, 8, 0] };
+    const i = ring.indexOf(g);
+    if (i < 0) return g;
+    const angle = (i / ring.length) * Math.PI * 2;
+    const radius = ring.length > 1 ? 44 : 0;
+    return { ...g, anchor: [Math.cos(angle) * radius, 0, Math.sin(angle) * radius] };
+  });
   return { ...state, nodes, edges, groups };
 }
 
