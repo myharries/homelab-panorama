@@ -286,7 +286,8 @@ function arrange(state) {
 }
 
 function hubLabel() {
-  document.getElementById('hub-label').textContent = hubCenter === 'router' ? 'Router' : 'Unraid';
+  // The button names where a click will take you, not the current view.
+  document.getElementById('hub-label').textContent = hubCenter === 'router' ? 'Unraid' : 'Router';
 }
 hubLabel();
 
