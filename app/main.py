@@ -5,10 +5,11 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -46,7 +47,11 @@ app = FastAPI(title="Homelab Panorama", lifespan=lifespan)
 
 # Schutz gegen DNS-Rebinding und Cross-Site-WebSocket-Hijacking, siehe
 # app/security.py. Gilt fuer alle Routen inkl. /ws, /api/state und /healthz.
-app.add_middleware(HostGuardMiddleware, guard=HostGuard(get_settings().panorama_allowed_hosts))
+guard = HostGuard(get_settings().panorama_allowed_hosts)
+app.add_middleware(HostGuardMiddleware, guard=guard)
+# The router locks logins after repeated failures; anyone on the LAN can reach the form.
+LOGIN_COOLDOWN_SECONDS = 30.0
+_login_blocked_until = 0.0
 
 
 @app.middleware("http")
@@ -119,6 +124,30 @@ async def api_state() -> JSONResponse:
     Zaehlt wie ein kurzer Besuch: nach einer Pause wird erst frisch abgefragt."""
     await hub.ensure_fresh()
     return JSONResponse(content=hub.state.model_dump(mode="json"))
+
+
+@app.post("/api/router-login")
+async def router_login(request: Request) -> JSONResponse:
+    """Password for the router, typed into the web UI. Never stored or logged."""
+    global _login_blocked_until
+    headers = request.headers
+    # JSON only and same origin, so a foreign web page cannot submit it.
+    if not headers.get("content-type", "").startswith("application/json") or not \
+            guard.origin_allowed(headers.get("origin"), headers.get("host")):
+        return JSONResponse({"ok": False}, status_code=403)
+    if not hub.router_login_needed:
+        return JSONResponse({"ok": False}, status_code=409)
+    if time.monotonic() < _login_blocked_until:
+        return JSONResponse({"ok": False}, status_code=429)
+    try:
+        password = str((await request.json())["password"])
+    except (ValueError, KeyError, TypeError):
+        return JSONResponse({"ok": False}, status_code=400)
+    if not password:
+        return JSONResponse({"ok": False}, status_code=400)
+    _login_blocked_until = time.monotonic() + LOGIN_COOLDOWN_SECONDS
+    ok = await hub.router_login(password)
+    return JSONResponse({"ok": ok}, status_code=200 if ok else 401)
 
 
 @app.websocket("/ws")

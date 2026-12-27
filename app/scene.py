@@ -13,7 +13,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from app.collectors.router import RouterSnapshot
+from app.collectors.router import NetClient, RouterSnapshot
 from app.config import get_config, get_settings
 from app.i18n import both, normalize_lang
 from app.models import HostInfo, HostSnapshot
@@ -72,6 +72,8 @@ class SceneState(BaseModel):
     source_error: str | None = None
     # Hinweis fuer die UI, z.B. "Demo, weil kein API-Key gesetzt ist".
     hint: str | None = None
+    # The UI asks for the router password while this is true.
+    router_login: bool = False
     host: HostInfo = Field(default_factory=HostInfo)
     groups: list[SceneGroup] = Field(default_factory=list)
     nodes: list[SceneNode] = Field(default_factory=list)
@@ -140,6 +142,8 @@ def build_scene(
     links: list[Link] | None = None,
     lang: str | None = None,
     hint: str | None = None,
+    lan: list[NetClient] | None = None,
+    host_ip: str | None = None,
 ) -> SceneState:
     lang = normalize_lang(lang or get_settings().panorama_language)
     cfg = get_config()
@@ -275,9 +279,26 @@ def build_scene(
             )
         )
 
+    # The LAN source (ASUS router), if it answered, replaces the router's device list. The server
+    # itself is already in the scene, so drop it by IP.
+    if lan is not None:
+        lan = [c for c in lan if not host_ip or c.ip != host_ip]
     if router and router.ok:
+        if lan is not None:
+            router = router.model_copy(update={"clients": lan, "clients_available": True})
         nodes.extend(_network_nodes(router, groups_cfg, pinned, lang))
         edges.extend(_network_edges(router, nodes))
+    elif lan:
+        # No TR-064 router: a plain LAN node without WAN figures.
+        stub = RouterSnapshot(clients=lan, clients_available=True)
+        lan_node = _network_nodes(stub, groups_cfg, pinned, lang)[1]
+        lan_node.label, lan_node.state, lan_node.online = "LAN", "up", True
+        lan_node.status_i18n = both("lan.status")
+        lan_node.status = lan_node.status_i18n[lang]
+        nodes.append(lan_node)
+        nodes.extend(_network_nodes(stub, groups_cfg, pinned, lang)[2:])
+        # Same edges as with a router, minus the internet uplink.
+        edges.extend(e for e in _network_edges(stub, nodes) if e.source != INTERNET_ID)
 
     known = {n.id for n in nodes}
     for (src, dst), weight in (traffic or {}).items():

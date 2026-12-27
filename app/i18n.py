@@ -39,6 +39,10 @@ _TEXT: dict[str, dict[str, str]] = {
         "de": "{n} Geräte aktiv",
         "en": "{n} devices active",
     },
+    "lan.status": {
+        "de": "Geräte im Netzwerk",
+        "en": "network devices",
+    },
     "source.no_fetch": {
         "de": "noch kein Abruf",
         "en": "no fetch yet",

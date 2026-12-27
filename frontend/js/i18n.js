@@ -10,6 +10,10 @@ export const LANGS = ['de', 'en'];
 const STORAGE_KEY = 'panorama-lang';
 
 const de = {
+  'router.password': 'Router-Passwort',
+  'router.signIn': 'Anmelden',
+  'router.failed': 'Anmeldung fehlgeschlagen',
+  'router.wait': 'Bitte 30 Sekunden warten',
   'scene.aria': '3D-Ansicht des Homelabs',
   'conn.label': 'Verbindung',
   'conn.connecting': 'Verbinde…',
@@ -115,6 +119,10 @@ const de = {
 };
 
 const en = {
+  'router.password': 'Router password',
+  'router.signIn': 'Sign in',
+  'router.failed': 'Sign-in failed',
+  'router.wait': 'Please wait 30 seconds',
   'scene.aria': '3D view of the homelab',
   'conn.label': 'Connection',
   'conn.connecting': 'Connecting…',

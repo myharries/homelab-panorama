@@ -565,3 +565,14 @@ body.touch .toast { display: flex; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
 }
+
+/* Router password prompt */
+#router-login {
+  position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); z-index: 30;
+  display: flex; flex-direction: column; gap: 8px; padding: 16px; width: min(280px, 90vw);
+}
+#router-login.hidden { display: none; }
+#router-login input {
+  font: inherit; color: inherit; background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 8px; padding: 8px;
+}

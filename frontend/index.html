@@ -85,6 +85,13 @@
     </div>
   </section>
 
+  <form id="router-login" class="glass hidden">
+    <label for="router-password" data-i18n="router.password">Router-Passwort</label>
+    <input id="router-password" type="password" autocomplete="current-password" required />
+    <button type="submit" class="chip-btn" data-i18n="router.signIn">Anmelden</button>
+    <small id="router-login-msg" role="status"></small>
+  </form>
+
   <nav id="actions" class="glass" data-i18n-aria="actions.aria" aria-label="Aktionen">
     <button type="button" data-action="legend" aria-pressed="false" data-i18n-title="action.legend.title" title="Gruppen ein-/ausblenden (G)">
       <svg><use href="#i-groups"/></svg><span class="lbl" data-i18n="groups.title">Gruppen</span><kbd>G</kbd></button>

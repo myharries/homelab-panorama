@@ -22,13 +22,15 @@ import socket
 import time
 from collections.abc import Awaitable, Callable
 from typing import Any
+from urllib.parse import urlsplit
 
 import httpx
 
+from app.collectors.asus import AsusClient
 from app.collectors.containerstats import ContainerStats, ContainerStatsCollector
 from app.collectors.demo import DemoCollector, demo_router, demo_traffic
 from app.collectors.host import HostClient
-from app.collectors.router import RouterClient, RouterSnapshot
+from app.collectors.router import NetClient, RouterClient, RouterSnapshot
 from app.config import get_config, get_external_nodes, get_settings, poll_interval
 from app.discovery import hint_ip, probe_host, probe_router
 from app.i18n import normalize_lang, t
@@ -107,6 +109,10 @@ class PanoramaHub:
             if self.demo or not self.settings.router_enabled or self.settings.detect_router
             else self._make_router(self.settings.router_url)
         )
+        self.lan: list[NetClient] | None = None
+        self.lan_source: AsusClient | None = (
+            None if self.demo else self._make_lan_source()
+        )
         self._detect_task: asyncio.Task | None = None
         self._detect_ip: str | None = None
         self._detect_at = 0.0
@@ -139,6 +145,28 @@ class PanoramaHub:
             ignore_names=list(cfg_router.get("ignore_names") or []),
             clients_seconds=poll_interval("router_clients_seconds", 60.0),
         )
+
+    def _make_lan_source(self) -> AsusClient | None:
+        s = self.settings
+        options: dict[str, Any] = {
+            "max_clients": int(self._router_cfg.get("max_clients", 25)),
+            "ignore_names": list(self._router_cfg.get("ignore_names") or []),
+        }
+        if s.asus_url.strip() and s.asus_username:
+            return AsusClient(s.asus_url, s.asus_username, s.asus_password,
+                              verify_tls=s.asus_verify_tls, **options)
+        return None
+
+    @property
+    def router_login_needed(self) -> bool:
+        return self.lan_source is not None and self.lan_source.needs_password
+
+    async def router_login(self, password: str) -> bool:
+        if not await self.lan_source.login(password):
+            return False
+        await self._poll_lan()
+        self._rebuild()
+        return True
 
     # -- Adress-Erkennung ----------------------------------------------------
 
@@ -209,6 +237,8 @@ class PanoramaHub:
         if self.demo or self.router_client:
             loops["router"] = self._poll_loop("router", self._poll_router, "router_seconds", 5.0)
             self._router_loop_running = True
+        if self.lan_source:
+            loops["lan"] = self._poll_loop("lan", self._poll_lan, "lan_seconds", 60.0)
         self._tasks = [asyncio.create_task(loop, name=name) for name, loop in loops.items()]
 
     async def stop(self) -> None:
@@ -228,7 +258,7 @@ class PanoramaHub:
         await self._http.aclose()
         with contextlib.suppress(Exception):
             await self.collector.aclose()
-        for client in (self.router_client, self.stats_collector):
+        for client in (self.router_client, self.stats_collector, self.lan_source):
             if client:
                 with contextlib.suppress(Exception):
                     await client.aclose()
@@ -374,6 +404,9 @@ class PanoramaHub:
             return
         self.router = await self.router_client.fetch()
 
+    async def _poll_lan(self) -> None:
+        self.lan = await self.lan_source.fetch()
+
     async def _broadcast_loop(self) -> None:
         interval = poll_interval("broadcast_seconds", 2.0)
         while True:
@@ -404,8 +437,10 @@ class PanoramaHub:
         )
         self.state = build_scene(
             self.snapshot, self.external, self.traffic,
-            self.mode, self.router, links, hint=self.hint,
+            self.mode, self.router, links, hint=self.hint, lan=self.lan,
+            host_ip=urlsplit(self.host_url or "").hostname,
         )
+        self.state.router_login = self.router_login_needed
         # Nach dem Wecken keine Antwort: der Stand ist aus der Pause und darf
         # nicht als live durchgehen.
         if self._stale and self._fresh.is_set() and self.state.source_ok:

@@ -5,6 +5,7 @@ poll:
   containers_seconds: 5        # CPU/RAM pro Container von der Container-Engine
   router_seconds: 5      # WAN-Durchsatz (Geraeteliste seltener, s.u.)
   router_clients_seconds: 60
+  lan_seconds: 60         # ASUS router device list
   external_seconds: 15     # Healthchecks externer Knoten
   broadcast_seconds: 2     # Push-Takt an die Browser
   # Ruhebetrieb, solange kein Browser verbunden ist. Der erste Client loest

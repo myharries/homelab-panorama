@@ -12,7 +12,7 @@ import { connect } from './net.js';
 import { ForceLayout } from './layout.js';
 import { Graph } from './graph.js';
 import { UI } from './ui.js';
-import { applyTranslations, i18n } from './i18n.js';
+import { applyTranslations, i18n, t } from './i18n.js';
 
 // Touch-Geraete: weniger Pixel und ein guenstigerer Bloom - ein Handy-GPU
 // bricht sonst bei voller Pixel-Ratio plus Postprocessing ein.
@@ -236,6 +236,24 @@ function introCamera(time) {
 
 let fitDistance = 0;
 let firstState = true;
+
+// Router password prompt. Keys must not reach the scene shortcuts while typing.
+const routerForm = document.getElementById('router-login');
+const routerInput = document.getElementById('router-password');
+routerForm.addEventListener('keydown', (e) => e.stopPropagation());
+routerForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const msg = document.getElementById('router-login-msg');
+  msg.textContent = '…';
+  const res = await fetch('./api/router-login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: routerInput.value }),
+  }).catch(() => null);
+  routerInput.value = '';
+  msg.textContent = res?.ok ? '' : t(res?.status === 429 ? 'router.wait' : 'router.failed');
+  if (res?.ok) routerForm.classList.add('hidden');
+});
 connect({
   onStatus: (s) => ui.setStatus(s),
   onState: (state) => {
@@ -243,6 +261,7 @@ connect({
     layout.sync(state);
     graph.setState(state);
     ui.setState(state);
+    routerForm.classList.toggle('hidden', !state.router_login);
     if (firstState) {
       layout.settle(260);
       fitCamera();

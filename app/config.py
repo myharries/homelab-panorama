@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     router_username: str = ""
     router_password: str = ""
 
+    # LAN devices from an ASUSWRT router. Read only.
+    asus_url: str = ""
+    asus_username: str = ""
+    asus_password: str = ""
+    asus_verify_tls: bool = True
+
     panorama_host: str = "0.0.0.0"
     panorama_port: int = 8800
     # Sprache der Oberflaeche und der Server-Texte: de | en. Der Browser kann

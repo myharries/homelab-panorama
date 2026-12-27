@@ -108,6 +108,9 @@ Environment (`.env`, see [`.env.example`](.env.example)):
 | `ROUTER_URL` | _(auto)_ | TR-064 endpoint; empty = `.1` in the server's /24, verified via `/tr64desc.xml` (no router found = off) |
 | `ROUTER_ENABLED` | `true` | WAN throughput works without credentials |
 | `ROUTER_USERNAME` / `ROUTER_PASSWORD` | – | only needed for the device list |
+| `ASUS_URL` | – | ASUSWRT router web address; LAN devices straight from the router |
+| `ASUS_USERNAME` / `ASUS_PASSWORD` | – | router login, used only to read the client list; leave the password empty to be asked in the web UI (kept in memory only) |
+| `ASUS_VERIFY_TLS` | `true` | set `false` for a self-signed HTTPS certificate |
 | `PANORAMA_HOST` / `PANORAMA_PORT` | `0.0.0.0` / `8800` | bind address of `python -m app` (the container image starts that way); adjust the compose `ports:` mapping when you change the port |
 | `PANORAMA_ALLOWED_HOSTS` | – | extra host names Panorama may be reached under, e.g. `panorama.example.com,*.router.box` (see [Security](#security)) |
 | `PANORAMA_LANGUAGE` | `de` | default UI language, `de` or `en`; the DE/EN button in the HUD switches live and stores the choice per browser |
