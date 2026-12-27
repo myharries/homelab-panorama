@@ -586,7 +586,7 @@ export class UI {
       if (el.className !== cls) el.className = cls;
       if (el._text !== text) { el.textContent = text; el._text = text; }
       el.style.whiteSpace = 'pre';
-      el.style.textAlign = 'center';
+      el.style.textAlign = 'left';
       const color = this.groupById?.get(c.n.group)?.color;
       if (el._color !== color) { el.style.setProperty('--c', color || '#8a94a6'); el._color = color; }
       el.style.display = '';
