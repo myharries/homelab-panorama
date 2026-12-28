@@ -137,6 +137,12 @@ groups:
     # Nest Hubs and similar screens. The router has no type code for these, so
     # assign them under `devices` or in a node's details panel.
     match: []
+  smokedetectors:
+    label: "Smoke detectors"
+    label_en: "Smoke detectors"
+    color: "#e0e0e0"
+    # No router type code for these: assign them under `devices` or in the details panel.
+    match: []
   netstore:
     label: "Network & storage"
     label_en: "Network & storage"
