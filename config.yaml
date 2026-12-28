@@ -130,6 +130,13 @@ groups:
     # Nest Hub and similar. The router has no type code for these, so assign
     # them under `devices` or in the details panel.
     match: []
+  smartdisplays:
+    label: "Smart displays"
+    label_en: "Smart displays"
+    color: "#ff8a3d"
+    # Nest Hubs and similar screens. The router has no type code for these, so
+    # assign them under `devices` or in a node's details panel.
+    match: []
   netstore:
     label: "Network & storage"
     label_en: "Network & storage"
