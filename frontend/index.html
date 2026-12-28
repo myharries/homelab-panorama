@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="de">
+<html lang="en" translate="no">
 <head>
   <meta charset="utf-8" />
+  <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#03050b" />
   <meta name="color-scheme" content="dark" />
@@ -38,32 +39,32 @@
     </defs>
   </svg>
 
-  <canvas id="scene" data-i18n-aria="scene.aria" aria-label="3D-Ansicht des Homelabs"></canvas>
+  <canvas id="scene" data-i18n-aria="scene.aria" aria-label="3D view of the homelab"></canvas>
   <div id="labels" aria-hidden="true"></div>
   <div id="vignette"></div>
 
   <header id="hud-top">
     <div class="brand glass">
-      <span class="dot" id="conn-dot" role="status" data-i18n-aria="conn.label" aria-label="Verbindung"></span>
+      <span class="dot" id="conn-dot" role="status" data-i18n-aria="conn.label" aria-label="Connection"></span>
       <div class="brand-text">
         <h1>myh HOMELAB<span>PANORAMA</span></h1>
-        <div class="brand-sub"><span id="conn-text">Verbinde…</span><span id="host-sub"></span></div>
+        <div class="brand-sub"><span id="conn-text">Connecting…</span><span id="host-sub"></span></div>
       </div>
       <span class="badge" id="mode-badge">–</span>
-      <button type="button" class="badge lang-btn" id="lang-btn" data-i18n-title="lang.title" data-i18n-aria="lang.title" title="Sprache wechseln (Deutsch/Englisch)" aria-label="Sprache wechseln (Deutsch/Englisch)">DE</button>
+      <button type="button" class="badge lang-btn" id="lang-btn" data-i18n-title="lang.title" data-i18n-aria="lang.title" title="Switch language (German/English)" aria-label="Switch language (German/English)">DE</button>
     </div>
     <div class="stats" id="host-stats"></div>
-    <span id="fps" data-i18n-title="fps.title" title="Bilder pro Sekunde">–</span>
+    <span id="fps" data-i18n-title="fps.title" title="Frames per second">–</span>
   </header>
 
-  <aside id="legend" class="glass sheet" data-i18n-aria="groups.title" aria-label="Gruppen">
+  <aside id="legend" class="glass sheet" data-i18n-aria="groups.title" aria-label="Groups">
     <div class="sheet-grip" aria-hidden="true"></div>
     <div class="legend-head">
-      <span class="panel-title" data-i18n="groups.title">Gruppen</span>
+      <span class="panel-title" data-i18n="groups.title">Groups</span>
       <span class="legend-tools">
-        <button type="button" class="chip-btn" id="legend-all" data-i18n="groups.all">Alle</button>
-        <button type="button" class="chip-btn" id="legend-none" data-i18n="groups.none">Keine</button>
-        <button type="button" class="icon-btn" id="legend-close" data-i18n-aria="groups.close" aria-label="Gruppen schließen">
+        <button type="button" class="chip-btn" id="legend-all" data-i18n="groups.all">All</button>
+        <button type="button" class="chip-btn" id="legend-none" data-i18n="groups.none">None</button>
+        <button type="button" class="icon-btn" id="legend-close" data-i18n-aria="groups.close" aria-label="Close groups">
           <svg><use href="#i-close"/></svg></button>
       </span>
     </div>
@@ -76,7 +77,7 @@
       <div class="detail-kicker"><span class="swatch" id="detail-swatch"></span><span id="detail-group">–</span><span class="pill" id="detail-state">–</span></div>
       <h2 id="detail-name">–</h2>
       <div id="detail-sub"></div>
-      <button type="button" id="detail-close" class="icon-btn" data-i18n-aria="detail.close" aria-label="Schließen">
+      <button type="button" id="detail-close" class="icon-btn" data-i18n-aria="detail.close" aria-label="Close">
         <svg><use href="#i-close"/></svg></button>
     </div>
     <div class="detail-scroll">
@@ -86,53 +87,53 @@
   </section>
 
   <form id="router-login" class="glass hidden">
-    <label for="router-password" data-i18n="router.password">Router-Passwort</label>
+    <label for="router-password" data-i18n="router.password">Router password</label>
     <input id="router-password" type="password" autocomplete="current-password" required />
-    <button type="submit" class="chip-btn" data-i18n="router.signIn">Anmelden</button>
+    <button type="submit" class="chip-btn" data-i18n="router.signIn">Sign in</button>
     <small id="router-login-msg" role="status"></small>
   </form>
 
-  <nav id="actions" class="glass" data-i18n-aria="actions.aria" aria-label="Aktionen">
-    <button type="button" data-action="legend" aria-pressed="false" data-i18n-title="action.legend.title" title="Gruppen ein-/ausblenden (G)">
-      <svg><use href="#i-groups"/></svg><span class="lbl" data-i18n="groups.title">Gruppen</span><kbd>G</kbd></button>
-    <button type="button" data-action="labels" aria-pressed="true" data-i18n-title="action.labels.title" title="Beschriftungen (L)">
+  <nav id="actions" class="glass" data-i18n-aria="actions.aria" aria-label="Actions">
+    <button type="button" data-action="legend" aria-pressed="false" data-i18n-title="action.legend.title" title="Show/hide groups (G)">
+      <svg><use href="#i-groups"/></svg><span class="lbl" data-i18n="groups.title">Groups</span><kbd>G</kbd></button>
+    <button type="button" data-action="labels" aria-pressed="true" data-i18n-title="action.labels.title" title="Labels (L)">
       <svg><use href="#i-labels"/></svg><span class="lbl" data-i18n="action.labels.label">Labels</span><kbd>L</kbd></button>
-    <button type="button" data-action="relayout" data-i18n-title="action.relayout.title" title="Layout neu berechnen (R)">
-      <svg><use href="#i-relayout"/></svg><span class="lbl" data-short="Layout" data-i18n="action.relayout.label" data-i18n-short="action.relayout.short">Layout neu</span><kbd>R</kbd></button>
-    <button type="button" data-action="intro" data-i18n-title="action.intro.title" title="Intro abspielen (I)">
+    <button type="button" data-action="relayout" data-i18n-title="action.relayout.title" title="Recalculate layout (R)">
+      <svg><use href="#i-relayout"/></svg><span class="lbl" data-short="Layout" data-i18n="action.relayout.label" data-i18n-short="action.relayout.short">Relayout</span><kbd>R</kbd></button>
+    <button type="button" data-action="intro" data-i18n-title="action.intro.title" title="Play intro (I)">
       <svg><use href="#i-intro"/></svg><span class="lbl" data-i18n="action.intro.label">Intro</span><kbd>I</kbd></button>
-    <button type="button" data-action="center" data-i18n-title="action.center.title" title="Ansicht zentrieren (C)">
-      <svg><use href="#i-center"/></svg><span class="lbl" data-short="Mitte" data-i18n="action.center.label" data-i18n-short="action.center.short">Zentrieren</span><kbd>C</kbd></button>
-    <button type="button" data-action="hub" data-i18n-title="action.hub.title" title="Mittelpunkt wechseln (M)">
+    <button type="button" data-action="center" data-i18n-title="action.center.title" title="Center view (C)">
+      <svg><use href="#i-center"/></svg><span class="lbl" data-short="Center" data-i18n="action.center.label" data-i18n-short="action.center.short">Center</span><kbd>C</kbd></button>
+    <button type="button" data-action="hub" data-i18n-title="action.hub.title" title="Switch the centre: Unraid or router (M)">
       <svg><use href="#i-center"/></svg><span class="lbl" id="hub-label">Router</span><kbd>M</kbd></button>
-    <button type="button" data-action="rotate" aria-pressed="true" data-i18n-title="action.rotate.title" title="Auto-Rotation (Leertaste)">
-      <svg><use href="#i-rotate"/></svg><span class="lbl" data-short="Drehen" data-i18n="action.rotate.label" data-i18n-short="action.rotate.short">Rotation</span><kbd>␣</kbd></button>
-    <button type="button" data-action="walk" class="desktop-only" data-i18n-title="action.walk.title" title="Begehbarer Modus (F)">
-      <svg><use href="#i-walk"/></svg><span class="lbl" data-i18n="action.walk.label">Begehen</span><kbd>F</kbd></button>
+    <button type="button" data-action="rotate" aria-pressed="true" data-i18n-title="action.rotate.title" title="Auto-rotation (Space)">
+      <svg><use href="#i-rotate"/></svg><span class="lbl" data-short="Rotate" data-i18n="action.rotate.label" data-i18n-short="action.rotate.short">Rotation</span><kbd>␣</kbd></button>
+    <button type="button" data-action="walk" class="desktop-only" data-i18n-title="action.walk.title" title="Walk mode (F)">
+      <svg><use href="#i-walk"/></svg><span class="lbl" data-i18n="action.walk.label">Walk</span><kbd>F</kbd></button>
   </nav>
 
   <footer id="hud-bottom" class="keys">
-    <span class="hint"><kbd data-i18n="hint.dragKey">Drag</kbd> <span data-i18n="hint.drag">drehen</span></span>
-    <span class="hint"><kbd data-i18n="hint.zoomKey">Scroll</kbd> <span data-i18n="hint.zoom">zoomen</span></span>
-    <span class="hint"><kbd data-i18n="hint.clickKey">Klick</kbd> <span data-i18n="hint.click">Details</span></span>
-    <span class="hint"><kbd data-i18n="hint.escKey">Esc</kbd> <span data-i18n="hint.esc">schließen</span></span>
+    <span class="hint"><kbd data-i18n="hint.dragKey">Drag</kbd> <span data-i18n="hint.drag">rotate</span></span>
+    <span class="hint"><kbd data-i18n="hint.zoomKey">Scroll</kbd> <span data-i18n="hint.zoom">zoom</span></span>
+    <span class="hint"><kbd data-i18n="hint.clickKey">Click</kbd> <span data-i18n="hint.click">details</span></span>
+    <span class="hint"><kbd data-i18n="hint.escKey">Esc</kbd> <span data-i18n="hint.esc">close</span></span>
   </footer>
 
   <div id="hud-touch" class="toast" role="note">
-    <span data-i18n="touch.drag">Ziehen: drehen</span><span data-i18n="touch.zoom">Zwei Finger: zoomen</span><span data-i18n="touch.tap">Tippen: Details</span>
+    <span data-i18n="touch.drag">Drag: rotate</span><span data-i18n="touch.zoom">Two fingers: zoom</span><span data-i18n="touch.tap">Tap: details</span>
   </div>
 
   <div id="lock-hint" class="hidden">
     <div class="lock-card glass">
-      <p data-i18n="walk.title">Begehbarer Modus</p>
+      <p data-i18n="walk.title">Walk mode</p>
       <div class="lock-keys">
-        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span data-i18n="walk.move">bewegen</span></span>
-        <span><kbd data-i18n="walk.mouseKey">Maus</kbd> <span data-i18n="walk.look">schauen</span></span>
-        <span><kbd>Shift</kbd> <span data-i18n="walk.faster">schneller</span></span>
-        <span><kbd>Q</kbd><kbd>E</kbd> <span data-i18n="walk.downUp">runter/hoch</span></span>
-        <span><kbd>Esc</kbd> <span data-i18n="walk.back">zurück</span></span>
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span data-i18n="walk.move">move</span></span>
+        <span><kbd data-i18n="walk.mouseKey">Mouse</kbd> <span data-i18n="walk.look">look</span></span>
+        <span><kbd>Shift</kbd> <span data-i18n="walk.faster">faster</span></span>
+        <span><kbd>Q</kbd><kbd>E</kbd> <span data-i18n="walk.downUp">down/up</span></span>
+        <span><kbd>Esc</kbd> <span data-i18n="walk.back">back</span></span>
       </div>
-      <small data-i18n="walk.start">Klicken, um zu starten</small>
+      <small data-i18n="walk.start">Click to start</small>
     </div>
   </div>
 

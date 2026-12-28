@@ -572,7 +572,7 @@ export class UI {
     const boxes = [];
     for (const c of candidates) {
       // LAN devices get a second line with the IP address.
-      let text = c.n.label;
+      let text = c.n.label.trim();
       if (c.n.kind === 'client') {
         const ip = (c.n.status || '').split(' - ')[0];
         if (ip && ip !== text) text += `\n${ip}`;
@@ -614,9 +614,17 @@ export class UI {
         + (c.n.online ? '' : ' off');
       // DOM nur anfassen, wenn sich etwas geaendert hat - spart Layout-Arbeit.
       if (el.className !== cls) el.className = cls;
-      if (el._text !== text) { el.textContent = text; el._text = text; }
-      el.style.whiteSpace = 'pre';
-      el.style.textAlign = 'left';
+      if (el._text !== text) {
+        const box = document.createElement('span');
+        box.className = 'node-text';
+        box.append(...text.split('\n').map((line) => {
+          const row = document.createElement('span');
+          row.textContent = line.trim();
+          return row;
+        }));
+        el.replaceChildren(box);
+        el._text = text;
+      }
       const color = this.groupById?.get(c.n.group)?.color;
       if (el._color !== color) { el.style.setProperty('--c', color || '#8a94a6'); el._color = color; }
       el.style.display = '';
