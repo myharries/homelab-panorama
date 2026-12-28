@@ -12,6 +12,10 @@ const STORAGE_KEY = 'panorama-lang';
 const de = {
   'action.hub.title': 'Mittelpunkt wechseln: Unraid oder Router (M)',
   'group.auto': 'Automatisch',
+  'find.label': 'Gerät nach IP oder Name suchen',
+  'find.go': 'Suchen',
+  'find.none': 'Kein Treffer',
+  'action.find.title': 'Nach IP oder Name suchen (/)',
   'group.saveFailed': 'Nicht gespeichert. Ist der Config-Ordner beschreibbar?',
   'router.password': 'Router-Passwort',
   'router.signIn': 'Anmelden',
@@ -124,6 +128,10 @@ const de = {
 const en = {
   'action.hub.title': 'Switch the centre: Unraid or router (M)',
   'group.auto': 'Automatic',
+  'find.label': 'Find a device by IP or name',
+  'find.go': 'Find',
+  'find.none': 'No match',
+  'action.find.title': 'Find by IP or name (/)',
   'group.saveFailed': 'Not saved. Is the config folder writable?',
   'router.password': 'Router password',
   'router.signIn': 'Sign in',

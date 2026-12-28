@@ -193,9 +193,86 @@ function runAction(name) {
     case 'hub': toggleHub(); break;
     case 'rotate': if (!walkMode) setAutoRotate(!orbit.autoRotate); break;
     case 'walk': setWalkMode(!walkMode); break;
+    case 'find': toggleFind(); break;
     default: break;
   }
 }
+
+// Find a device by IP (whole, last number or part of it) or by name.
+const findForm = document.getElementById('find');
+const findInput = document.getElementById('find-input');
+const findMsg = document.getElementById('find-msg');
+
+function ipOf(n) {
+  const first = (n.status || '').split(' - ')[0];
+  if (/^\d+(\.\d+){3}$/.test(first)) return first;
+  return n.id === 'host' && /^\d+(\.\d+){3}$/.test(location.hostname) ? location.hostname : '';
+}
+
+function findNode(query) {
+  const q = query.trim().toLowerCase();
+  if (!q || !lastRaw) return null;
+  const tests = [
+    (n) => ipOf(n) === q,
+    (n) => n.label.toLowerCase() === q,
+    (n) => ipOf(n).endsWith(`.${q.replace(/^\./, '')}`),
+    (n) => ipOf(n).includes(q),
+    (n) => n.label.toLowerCase().includes(q),
+  ];
+  for (const test of tests) {
+    const hit = lastRaw.nodes.find(test);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function showNode(id) {
+  // LAN devices are only drawn in router view, containers only in Unraid view.
+  let node = arrange(lastRaw).nodes.find((n) => n.id === id);
+  if (!node) {
+    toggleHub();
+    node = arrange(lastRaw).nodes.find((n) => n.id === id);
+  }
+  const p = node && layout.get(id);
+  if (!p) return false;
+  if (walkMode) setWalkMode(false);
+  setAutoRotate(false);
+  if (graph.hidden.has(node.group)) ui._setGroup(node.group, true);
+  const target = new THREE.Vector3(p.x, p.y, p.z);
+  const offset = camera.position.clone().sub(orbit.target).setLength(70);
+  orbit.target.copy(target);
+  camera.position.copy(target).add(offset);
+  orbit.update();
+  ui.select(id);
+  return true;
+}
+
+function toggleFind(open = findForm.classList.contains('hidden')) {
+  findForm.classList.toggle('hidden', !open);
+  findMsg.textContent = '';
+  if (!open) { findInput.blur(); return; }
+  const list = document.getElementById('find-list');
+  list.replaceChildren(...(lastRaw?.nodes || []).filter(ipOf).map((n) => {
+    const option = document.createElement('option');
+    option.value = ipOf(n);
+    option.label = n.label;
+    return option;
+  }));
+  findInput.value = '';
+  findInput.focus();
+}
+
+// Keys must not reach the scene shortcuts while typing.
+findForm.addEventListener('keydown', (e) => {
+  e.stopPropagation();
+  if (e.key === 'Escape') { e.preventDefault(); toggleFind(false); }
+});
+findForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const node = findNode(findInput.value);
+  if (node && showNode(node.id)) toggleFind(false);
+  else findMsg.textContent = t('find.none');
+});
 
 // Kamera einmalig so setzen, dass die ganze Szene ins Bild passt - die
 // Ausdehnung haengt von der Container-Anzahl ab, ein fester Wert passt nie.
@@ -392,14 +469,17 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   renderer.domElement.style.cursor = hoverId ? 'pointer' : '';
 });
 
-const KEY_ACTIONS = { f: 'walk', l: 'labels', r: 'relayout', i: 'intro', c: 'center', g: 'legend', m: 'hub' };
+const KEY_ACTIONS = { '/': 'find', f: 'walk', l: 'labels', r: 'relayout', i: 'intro', c: 'center', g: 'legend', m: 'hub' };
 addEventListener('keydown', (e) => {
   if (e.repeat) return;
   keys.add(e.code);
   // Strg+R & Co. gehoeren dem Browser, nicht der Szene.
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (KEY_ACTIONS[k]) runAction(KEY_ACTIONS[k]);
+  if (KEY_ACTIONS[k]) {
+    if (k === '/') e.preventDefault(); // keep the slash out of the search box
+    runAction(KEY_ACTIONS[k]);
+  }
   if (k === ' ' && !walkMode) {
     // Leertaste auf einem fokussierten Button loest dort schon einen Klick aus.
     if (document.activeElement?.tagName === 'BUTTON') return;

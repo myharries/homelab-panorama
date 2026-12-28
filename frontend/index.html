@@ -31,7 +31,8 @@
       <symbol id="i-labels" viewBox="0 0 24 24"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4"/></symbol>
       <symbol id="i-relayout" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6.1"/><path d="M20.5 3.5V8H16"/></symbol>
       <symbol id="i-intro" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="2.2"/></symbol>
-      <symbol id="i-center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></symbol>
+      <symbol id="i-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-center" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.6"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></symbol>
       <symbol id="i-rotate" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="10" ry="4.2"/><circle cx="12" cy="12" r="2.4"/><path d="M19.5 6.2l2 1.6-2.4.9"/></symbol>
       <symbol id="i-walk" viewBox="0 0 24 24"><path d="M12 2.5v19M2.5 12h19"/><path d="M9 5.5l3-3 3 3M9 18.5l3 3 3-3M5.5 9l-3 3 3 3M18.5 9l3 3-3 3"/></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
@@ -93,7 +94,16 @@
     <small id="router-login-msg" role="status"></small>
   </form>
 
+  <form id="find" class="glass hidden" role="search" autocomplete="off">
+    <input id="find-input" type="search" list="find-list" data-i18n-aria="find.label" aria-label="Find a device by IP or name" spellcheck="false">
+    <datalist id="find-list"></datalist>
+    <button type="submit" class="chip-btn" data-i18n="find.go">Find</button>
+    <span id="find-msg" role="status"></span>
+  </form>
+
   <nav id="actions" class="glass" data-i18n-aria="actions.aria" aria-label="Actions">
+    <button type="button" data-action="find" data-i18n-title="action.find.title" title="Find by IP or name (/)">
+      <svg><use href="#i-find"/></svg><span class="lbl" data-i18n="find.go">Find</span><kbd>/</kbd></button>
     <button type="button" data-action="legend" aria-pressed="false" data-i18n-title="action.legend.title" title="Show/hide groups (G)">
       <svg><use href="#i-groups"/></svg><span class="lbl" data-i18n="groups.title">Groups</span><kbd>G</kbd></button>
     <button type="button" data-action="labels" aria-pressed="true" data-i18n-title="action.labels.title" title="Labels (L)">

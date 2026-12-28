@@ -326,6 +326,19 @@ body:not(.legend-open) #legend { opacity: 0; transform: translateX(-16px); visib
 .metric b.na { font-family: var(--font-ui); font-size: 13px; font-weight: 500; color: var(--faint); }
 .metric .sub { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+#find {
+  position: fixed; z-index: 6; left: 50%; transform: translateX(-50%);
+  top: calc(var(--hud-h) + var(--safe-t)); display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px; width: min(360px, calc(100% - 2 * var(--gap)));
+}
+#find.hidden { display: none; }
+#find input {
+  flex: 1; min-width: 0; font: inherit; color: inherit; padding: 8px 10px; border-radius: 8px;
+  background: rgba(10, 18, 34, 0.92); border: 1px solid var(--stroke);
+}
+#find-msg { flex-basis: 100%; color: var(--warn); font-size: 12px; }
+#find-msg:empty { display: none; }
+
 .group-select {
   width: 100%; font: inherit; color: inherit; padding: 6px 8px; border-radius: 8px;
   background: rgba(10, 18, 34, 0.92); border: 1px solid var(--stroke);
