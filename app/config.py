@@ -57,6 +57,14 @@ class Settings(BaseSettings):
 
     config_file: Path = ROOT / "config.yaml"
     external_nodes_file: Path = ROOT / "external-nodes.yaml"
+    # Groups picked in the web UI. Empty = device-groups.json next to config.yaml.
+    device_groups_file: str = ""
+
+    @property
+    def assignments_path(self) -> Path:
+        if self.device_groups_file:
+            return Path(self.device_groups_file)
+        return self.config_file.parent / "device-groups.json"
 
     @property
     def mode(self) -> str:

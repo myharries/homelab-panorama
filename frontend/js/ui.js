@@ -391,18 +391,48 @@ export class UI {
       ? t(n.links === 1 ? 'links.one' : 'links.many', { n: n.links })
       : `<span class="muted">${t('links.none')}</span>`;
     const info = n.status_i18n?.[i18n.lang] || n.status || '';
+    // Nodes with a key can be moved; the list is rebuilt only when it changes,
+    // so a refresh does not close an open dropdown.
+    const movable = !!n.key && n.id !== 'host';
+    let groupCell = esc(group ? this._groupLabel(group) : n.group);
+    if (movable) {
+      const option = (value, label, on) =>
+        `<option value="${esc(value)}"${on ? ' selected' : ''}>${esc(label)}</option>`;
+      groupCell = `<select class="group-select" aria-label="${t('row.group')}">`
+        + option('', t('group.auto'), !n.chosen)
+        + [...this.groupById.values()].map((g) => option(g.id, this._groupLabel(g), n.chosen === g.id)).join('')
+        + '</select><span class="group-msg"></span>';
+    }
     const rows = [
       [t('row.state'), `<span style="color:${n.online ? 'var(--accent)' : 'var(--warn)'}">${esc(this._stateText(n.state))}</span>`],
-      [t('row.group'), esc(group ? this._groupLabel(group) : n.group)],
+      [t('row.group'), groupCell],
       [t('row.type'), esc(t(`kind.${n.kind}`, null, n.kind))],
       [t('row.links'), links],
       [t('row.created'), age === '–' ? '–' : t('created.ago', { age })],
       [t('row.ports'), n.ports?.length ? n.ports.map((p) => `<span class="port">${esc(p)}</span>`).join('') : '–'],
       [t('row.info'), esc(info) || '–'],
     ];
-    this.el.detailBody.innerHTML = rows
-      .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)
-      .join('');
+    const html = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+    const open = this.el.detailBody.querySelector('.group-select');
+    if (open && open === document.activeElement && this._detailId === n.id) return;
+    if (html === this._detailHtml && this._detailId === n.id) return;
+    this._detailHtml = html;
+    this._detailId = n.id;
+    this.el.detailBody.innerHTML = html;
+    const select = this.el.detailBody.querySelector('.group-select');
+    select?.addEventListener('keydown', (e) => e.stopPropagation());
+    select?.addEventListener('change', async () => {
+      const res = await fetch('./api/node-group', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: n.id, group: select.value }),
+      }).catch(() => null);
+      select.blur();
+      if (!res?.ok) {
+        const msg = this.el.detailBody.querySelector('.group-msg');
+        if (msg) msg.textContent = t('group.saveFailed');
+      }
+    });
   }
 
   // Bottom-Sheet nach unten wischen schliesst es (nur kompakte Layouts).

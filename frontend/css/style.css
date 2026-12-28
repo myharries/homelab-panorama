@@ -325,6 +325,12 @@ body:not(.legend-open) #legend { opacity: 0; transform: translateX(-16px); visib
 .metric b.na { font-family: var(--font-ui); font-size: 13px; font-weight: 500; color: var(--faint); }
 .metric .sub { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
+.group-select {
+  width: 100%; font: inherit; color: inherit; padding: 6px 8px; border-radius: 8px;
+  background: rgba(10, 18, 34, 0.92); border: 1px solid var(--stroke);
+}
+.group-msg { display: block; color: var(--warn); font-size: 12px; }
+
 #detail dl { margin: 0; display: grid; grid-template-columns: 116px 1fr; gap: 0; }
 #detail dt, #detail dd { padding: 9px 0; border-top: 1px solid rgba(160, 196, 255, 0.07); }
 #detail dt:first-of-type, #detail dt:first-of-type + dd { border-top: none; }

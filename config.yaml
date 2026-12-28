@@ -115,7 +115,14 @@ groups:
     color: "#b8e04a"
     # plugs, bulbs, switches, sensors, appliances, robots
     match: []
-    types: [49, 54, 56, 59, 52, 55, 53, 50, 51, 57, 58, 60, 70, 66, 68, 69, 62, 61, 71]
+    types: [49, 54, 56, 59, 52, 55, 53, 50, 51, 57, 58, 70, 66, 68, 69, 62, 61, 71]
+  smartlights:
+    label: "Smart lights"
+    label_en: "Smart lights"
+    color: "#fff04a"
+    # smart bulbs
+    match: []
+    types: [60]
   netstore:
     label: "Network & storage"
     label_en: "Network & storage"

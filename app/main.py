@@ -150,6 +150,31 @@ async def router_login(request: Request) -> JSONResponse:
     return JSONResponse({"ok": ok}, status_code=200 if ok else 401)
 
 
+@app.post("/api/node-group")
+async def node_group(request: Request) -> JSONResponse:
+    """Move one node into another group (empty group = automatic again)."""
+    headers = request.headers
+    if not headers.get("content-type", "").startswith("application/json") or not \
+            guard.origin_allowed(headers.get("origin"), headers.get("host")):
+        return JSONResponse({"ok": False}, status_code=403)
+    try:
+        body = await request.json()
+        node_id, group = str(body["id"]), str(body["group"])
+    except (ValueError, KeyError, TypeError):
+        return JSONResponse({"ok": False}, status_code=400)
+    node = next((n for n in hub.state.nodes if n.id == node_id and n.key), None)
+    if node is None:
+        return JSONResponse({"ok": False}, status_code=404)
+    if group and group not in {g.id for g in hub.state.groups}:
+        return JSONResponse({"ok": False}, status_code=400)
+    try:
+        await hub.set_group(node.key, group)
+    except OSError as exc:
+        log.warning("Could not save the group choice: %s", exc)
+        return JSONResponse({"ok": False}, status_code=507)
+    return JSONResponse({"ok": True})
+
+
 @app.websocket("/ws")
 async def ws_endpoint(ws: WebSocket) -> None:
     await ws.accept()

@@ -1,8 +1,10 @@
 import asyncio
 
 import httpx
+from fastapi.testclient import TestClient
 
-from app import scene
+from app import main, scene
+from app.assignments import Assignments
 from app.collectors.asus import AsusClient
 from app.collectors.router import NetClient, RouterSnapshot
 from app.models import HostSnapshot
@@ -148,3 +150,28 @@ def test_own_device_assignment_beats_the_router_type(monkeypatch):
     state = build_scene(HostSnapshot(), mode="demo", lan=lan)
     groups = {n.label: n.group for n in state.nodes if n.kind == "client"}
     assert groups == {"box": "tv", "Home-Assistant": "vm", "pc": "computers"}
+
+
+def test_group_picked_in_the_ui_is_saved_and_applied(tmp_path, monkeypatch):
+    monkeypatch.setattr(main.hub, "assignments", Assignments(tmp_path / "g.json"))
+    lan = [NetClient(name="box", ip="10.0.0.7", mac="a", type=60)]
+    monkeypatch.setattr(main.hub, "lan", lan)
+    main.hub._rebuild()
+    node = next(n for n in main.hub.state.nodes if n.kind == "client")
+    assert (node.group, node.chosen) == ("smartlights", "")
+
+    web = TestClient(main.app, base_url="http://localhost")
+
+    def post(group, **kw):
+        return web.post("/api/node-group", json={"id": node.id, "group": group}, **kw)
+
+    assert post("tv", headers={"Origin": "http://evil.example"}).status_code == 403
+    assert post("nonsense").status_code == 400
+    assert post("tv").status_code == 200
+    assert Assignments(tmp_path / "g.json").groups == {node.id: "tv"}
+    assert next(n for n in main.hub.state.nodes if n.id == node.id).group == "tv"
+    assert post("").status_code == 200
+    assert Assignments(tmp_path / "g.json").groups == {}
+
+    monkeypatch.setattr(main.hub.assignments, "path", tmp_path / "missing" / "g.json")
+    assert post("tv").status_code == 507

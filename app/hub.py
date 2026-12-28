@@ -26,6 +26,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from app.assignments import Assignments
 from app.collectors.asus import AsusClient
 from app.collectors.containerstats import ContainerStats, ContainerStatsCollector
 from app.collectors.demo import DemoCollector, demo_router, demo_traffic
@@ -119,8 +120,10 @@ class PanoramaHub:
         self._router_loop_running = False
         self.traffic: dict[tuple[str, str], float] = {}
         self.external: list[dict[str, Any]] = [dict(n) for n in get_external_nodes()]
+        self.assignments = Assignments(self.settings.assignments_path)
         self.state: SceneState = build_scene(
-            self.snapshot, self.external, self.traffic, self.mode, hint=self.hint
+            self.snapshot, self.external, self.traffic, self.mode, hint=self.hint,
+            assigned=self.assignments.groups,
         )
         self.clients: set[Any] = set()
         self._tasks: list[asyncio.Task] = []
@@ -167,6 +170,11 @@ class PanoramaHub:
         await self._poll_lan()
         self._rebuild()
         return True
+
+    async def set_group(self, key: str, group: str) -> None:
+        self.assignments.set(key, group)
+        self._rebuild()
+        await self.broadcast()
 
     # -- Adress-Erkennung ----------------------------------------------------
 
@@ -439,6 +447,7 @@ class PanoramaHub:
             self.snapshot, self.external, self.traffic,
             self.mode, self.router, links, hint=self.hint, lan=self.lan,
             host_ip=urlsplit(self.host_url or "").hostname,
+            assigned=self.assignments.groups,
         )
         self.state.router_login = self.router_login_needed
         # Nach dem Wecken keine Antwort: der Stand ist aus der Pause und darf

@@ -30,6 +30,8 @@ class SceneNode(BaseModel):
     label: str
     kind: str = "container"          # host | container | external
     group: str = "default"
+    key: str = ""              # stable name for saving a group choice, "" = fixed group
+    chosen: str = ""           # group picked in the web UI, "" = automatic
     state: str = "running"
     online: bool = True
     load: float = 0.0                # 0..1, visuell normalisiert
@@ -149,6 +151,7 @@ def build_scene(
     hint: str | None = None,
     lan: list[NetClient] | None = None,
     host_ip: str | None = None,
+    assigned: dict[str, str] | None = None,
 ) -> SceneState:
     lang = normalize_lang(lang or get_settings().panorama_language)
     cfg = get_config()
@@ -341,6 +344,16 @@ def build_scene(
             n.traffic = round(_norm_throughput(n.throughput), 3)
         else:
             n.traffic = round(min(1.0, activity.get(n.id, 0.0)), 3)
+
+    # Choices made in the web UI beat every other rule. Containers are keyed by
+    # name (their id changes on recreate), LAN devices by MAC (their node id).
+    for n in nodes:
+        if n.kind not in ("container", "vm", "client", "external"):
+            continue
+        n.key = n.id if n.kind == "client" else f"{n.kind}:{n.label}"
+        choice = (assigned or {}).get(n.key, "")
+        if choice in group_ids:
+            n.group = n.chosen = choice
 
     counts: dict[str, int] = {}
     for n in nodes:

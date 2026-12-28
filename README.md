@@ -122,6 +122,7 @@ Files:
 
 | File | Content |
 |---|---|
+| `device-groups.json` | groups picked in a node's details panel; saved next to `config.yaml`, so that folder must be writable by uid 10001 |
 | `config.yaml` | groups + colors, poll intervals, pinned node positions |
 | `external-nodes.yaml` | devices outside the host (e.g. a GPU box running a model server) |
 

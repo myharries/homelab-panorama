@@ -9,3 +9,4 @@ __pycache__/
 .DS_Store
 .design-shots/
 *.local.*
+device-groups.json
