@@ -2,6 +2,7 @@ import asyncio
 
 import httpx
 
+from app import scene
 from app.collectors.asus import AsusClient
 from app.collectors.router import NetClient, RouterSnapshot
 from app.models import HostSnapshot
@@ -134,3 +135,16 @@ def test_router_device_type_picks_the_group():
     # The details panel shows the code, so a wrong group can be traced.
     status = {n.label: n.status for n in state.nodes if n.kind == "client"}
     assert status["tv"].endswith(" - type 23")
+
+
+def test_own_device_assignment_beats_the_router_type(monkeypatch):
+    cfg = {**scene.get_config(), "devices": {"10.0.0.7": "tv", "homeassistant": "vm"}}
+    monkeypatch.setattr(scene, "get_config", lambda: cfg)
+    lan = [
+        NetClient(name="box", ip="10.0.0.7", mac="a", type=34),
+        NetClient(name="Home-Assistant", ip="10.0.0.8", mac="b", type=34),
+        NetClient(name="pc", ip="10.0.0.9", mac="c", type=34),
+    ]
+    state = build_scene(HostSnapshot(), mode="demo", lan=lan)
+    groups = {n.label: n.group for n in state.nodes if n.kind == "client"}
+    assert groups == {"box": "tv", "Home-Assistant": "vm", "pc": "computers"}

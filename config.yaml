@@ -149,6 +149,15 @@ router:
   # appears in its own device list, and it is not needed twice.
   ignore_names: ["router.local", "repeater.local", "powerline.local"]
 
+# Put a LAN device in a group yourself when the router guesses wrong.
+# Key: the device's IP address, or its name as shown in Panorama (case, spaces
+# and hyphens are ignored). Value: a group id from `groups` above.
+# Example:
+#   devices:
+#     "192.168.1.50": tv
+#     "homeassistant": vm
+devices: {}
+
 layout:
   # Override the cluster centre of single groups. Without an entry, Panorama
   # spreads the groups over a sphere around the host.

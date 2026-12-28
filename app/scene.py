@@ -105,6 +105,11 @@ def classify(name: str, image: str, groups_cfg: dict[str, Any]) -> str:
     return "default"
 
 
+def _device_key(text: str) -> str:
+    """"Home Assistant", "home-assistant" and "homeassistant" are one device."""
+    return "".join(ch for ch in text.lower() if ch.isalnum())
+
+
 def _anchors(group_ids: list[str], overrides: dict[str, Any] | None = None) -> dict[str, list[float]]:
     """Gruppen als Fibonacci-Spirale auf einer Kugel um den Host verteilen.
 
@@ -455,13 +460,21 @@ def _network_nodes(
     client_gid = "clients" if "clients" in groups_cfg else gid
     # A group lists the router's device category codes it collects (`types`).
     by_type = {t: g for g, cfg in groups_cfg.items() for t in cfg.get("types") or []}
+    # The user's own assignments (`devices`: IP or name -> group) beat the router's guess.
+    chosen = {
+        _device_key(str(k)): g
+        for k, g in (get_config().get("devices") or {}).items() if g in groups_cfg
+    }
     for client in router.clients:
+        group = (
+            chosen.get(_device_key(client.ip)) if client.ip else None
+        ) or chosen.get(_device_key(client.name))
         nodes.append(
             SceneNode(
                 id=f"net:{client.mac or client.ip or client.name}",
                 label=client.name,
                 kind="client",
-                group=by_type.get(client.type, client_gid),
+                group=group or by_type.get(client.type, client_gid),
                 state=client.interface or "active",
                 online=True,
                 load=0.0,
